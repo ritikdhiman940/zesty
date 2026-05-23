@@ -1,0 +1,6 @@
+{
+  "watch": ["*.js", "routes", "middleware", "lib", "socket.js", "db.js"],
+  "ignore": ["node_modules", "dist", "scripts", ".env"],
+  "ext": "js",
+  "delay": 1200
+}

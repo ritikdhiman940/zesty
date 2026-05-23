@@ -1,0 +1,43 @@
+# Local stack: API + MongoDB + Redis (optional cache)
+# Usage: docker compose up --build
+# Frontend: run `npm run dev` on the host (see README) or build static + nginx separately.
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - zesty_mongo_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      MONGODB_URL: mongodb://mongo:27017/zesty
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: dev-secret-change-in-production
+      PORT: "3001"
+      # Browser / Vite dev can talk to API + WebSockets from these origins:
+      CORS_ORIGINS: http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173,http://localhost:4173
+      # Optional: Stripe redirects & webhooks — set when testing payments in Docker
+      # PUBLIC_APP_URL: http://localhost:5173
+      # STRIPE_SECRET_KEY:
+      # STRIPE_WEBHOOK_SECRET:
+    depends_on:
+      - mongo
+      - redis
+
+volumes:
+  zesty_mongo_data:
